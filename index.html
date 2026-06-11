@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendário Áreas Administrativas 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mkt:#E8701A; --mkt-l:#FDE9D9; --mkt-ll:#FEF4ED;
+  --rh:#1F7A4A;  --rh-l:#D6F0E0;
+  --fin:#1A4FA0; --fin-l:#DDEEFF;
+  --ti:#6E3FA3;  --ti-l:#EDE5F8;
+  --cinza:#64748B; --cinza-l:#F1F5F9;
+  --off:#FAFAF8; --texto:#1A1A18; --borda:#E2E0D8;
+  --danger:#C0392B; --danger-l:#FADED8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",sans-serif;background:var(--off);color:var(--texto);min-height:100vh}
+header{background:var(--mkt);padding:2.5rem 3rem 2rem;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(255,255,255,.12) 0%,transparent 60%)}
+header::after{content:"2026";position:absolute;right:2.5rem;top:50%;transform:translateY(-50%);font-family:"DM Serif Display",serif;font-size:clamp(5rem,10vw,8rem);color:rgba(255,255,255,.15);line-height:1;pointer-events:none}
+.header-inner{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.header-inner h1{font-family:"DM Serif Display",serif;font-size:clamp(1.6rem,3.5vw,2.6rem);color:#fff;line-height:1.15;margin-bottom:.35rem}
+.header-inner p{color:rgba(255,255,255,.8);font-size:.9rem;font-weight:300}
+.btn-admin{display:flex;align-items:center;gap:.4rem;padding:.45rem 1rem;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;margin-top:.25rem}
+.btn-admin:hover{background:rgba(255,255,255,.28)}
+.btn-admin svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2}
+.controls{background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;padding:.75rem 2.5rem .5rem;align-items:center}
+.filters-label{font-size:.72rem;font-weight:600;color:var(--cinza);text-transform:uppercase;letter-spacing:.06em;margin-right:.25rem}
+.filter-btn{display:flex;align-items:center;gap:.4rem;padding:.28rem .8rem;border-radius:20px;font-size:.75rem;font-weight:500;border:1px solid var(--borda);background:#fff;color:var(--cinza);cursor:pointer;transition:all .15s;white-space:nowrap}
+.filter-btn .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.filter-btn:hover{box-shadow:0 0 0 2px var(--borda)}
+.filter-btn.active{box-shadow:0 0 0 2px currentColor}
+.filter-btn[data-area="todos"].active{background:var(--mkt);color:#fff;border-color:var(--mkt)}
+.filter-btn[data-area="mkt"].active{background:var(--mkt-ll);color:var(--mkt);border-color:var(--mkt)}
+.filter-btn[data-area="rh"].active{background:var(--rh-l);color:var(--rh);border-color:var(--rh)}
+.filter-btn[data-area="fin"].active{background:var(--fin-l);color:var(--fin);border-color:var(--fin)}
+.filter-btn[data-area="ti"].active{background:var(--ti-l);color:var(--ti);border-color:var(--ti)}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;padding:.5rem 2.5rem .75rem}
+.leg{display:flex;align-items:center;gap:.4rem;font-size:.73rem;color:var(--cinza);white-space:nowrap}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+main{max-width:1400px;margin:0 auto;padding:2rem 2rem 4rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem}
+.month-card{background:#fff;border:1px solid var(--borda);border-radius:14px;overflow:hidden;transition:box-shadow .2s}
+.month-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.09)}
+.month-header{padding:.8rem 1.25rem;display:flex;align-items:baseline;gap:.6rem;border-bottom:1px solid var(--borda);background:var(--off)}
+.month-name{font-family:"DM Serif Display",serif;font-size:1.35rem;color:var(--texto)}
+.month-count{font-size:.72rem;color:var(--cinza);font-weight:400;margin-left:auto}
+.mini-cal{padding:.9rem 1rem;border-bottom:1px solid var(--borda)}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-head span{text-align:center;font-size:.62rem;font-weight:600;color:var(--cinza);text-transform:uppercase;letter-spacing:.05em;padding:2px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.7rem;border-radius:6px;position:relative}
+.cal-day.empty{background:transparent}
+.cal-day.normal{color:var(--texto)}
+.cal-day.sun{color:#c0392b}.cal-day.sat{color:#2980b9}
+.cal-day.has-event{font-weight:700}
+.day-dots{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+.day-dot{width:4px;height:4px;border-radius:50%}
+.acoes{padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.45rem}
+.acao-tag{display:flex;align-items:flex-start;gap:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.79rem;line-height:1.4}
+.acao-tag.hidden{display:none}
+.acao-tag .icon-lbl{font-size:.9rem;flex-shrink:0;margin-top:.05rem}
+.acao-tag .label{flex:1;font-weight:500}
+.acao-tag .sub{display:block;font-size:.72rem;font-weight:400;opacity:.75;margin-top:.1rem}
+.area-badge{font-size:.62rem;font-weight:700;padding:.1rem .45rem;border-radius:10px;flex-shrink:0;margin-top:.15rem;letter-spacing:.03em;text-transform:uppercase;opacity:.85}
+.t-mkt{background:var(--mkt-ll);color:var(--mkt)}
+.t-rh{background:var(--rh-l);color:var(--rh)}
+.t-fin{background:var(--fin-l);color:var(--fin)}
+.t-ti{background:var(--ti-l);color:var(--ti)}
+.dc-mkt{background:var(--mkt)}.dc-rh{background:var(--rh)}.dc-fin{background:var(--fin)}.dc-ti{background:var(--ti)}
+.btn-del-acao,.btn-edit-acao{display:none;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;border:none;background:transparent;color:var(--cinza);cursor:pointer;flex-shrink:0;font-size:.75rem}
+.btn-del-acao:hover{background:var(--danger-l);color:var(--danger)}
+.btn-edit-acao:hover{background:var(--mkt-l);color:var(--mkt)}
+.admin-mode .acao-tag .btn-del-acao,.admin-mode .acao-tag .btn-edit-acao{display:flex}
+.datas-section{padding:.7rem 1.25rem .9rem;border-top:1px solid var(--borda);background:var(--off)}
+.datas-title{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);margin-bottom:.4rem}
+.datas-list{display:flex;flex-wrap:wrap;gap:.3rem}
+.data-chip{font-size:.7rem;padding:.18rem .55rem;border-radius:20px;background:#fff;border:1px solid var(--borda);color:var(--cinza);white-space:nowrap}
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.admin-overlay.open{display:flex}
+.admin-panel{background:#fff;border-radius:16px;width:520px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.admin-top{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--borda);position:sticky;top:0;background:#fff;z-index:1}
+.admin-top h2{font-size:1rem;font-weight:700;color:var(--texto)}
+.btn-close{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--borda);background:#fff;cursor:pointer;color:var(--cinza);font-size:1.1rem}
+.btn-close:hover{background:var(--cinza-l)}
+.admin-body{padding:1.5rem}
+.form-row{margin-bottom:.85rem}
+.form-row label{display:block;font-size:.72rem;font-weight:600;color:var(--cinza);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+.form-row input,.form-row select{width:100%;padding:.45rem .7rem;border:1px solid var(--borda);border-radius:8px;font-size:.82rem;font-family:inherit;color:var(--texto);background:var(--off);outline:none}
+.form-row input:focus,.form-row select:focus{border-color:var(--mkt)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.btn-save{width:100%;padding:.55rem;background:var(--mkt);color:#fff;border:none;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;margin-top:.25rem;transition:opacity .15s}
+.btn-save:hover{opacity:.88}
+.admin-divider{border:none;border-top:1px solid var(--borda);margin:1.25rem 0}
+.login-wrap{padding:2rem 1.5rem;text-align:center}
+.login-wrap h3{font-size:.95rem;font-weight:700;margin-bottom:.5rem}
+.login-wrap p{font-size:.8rem;color:var(--cinza);margin-bottom:1.25rem}
+.login-wrap input{width:100%;padding:.5rem .75rem;border:1px solid var(--borda);border-radius:8px;font-size:.9rem;font-family:inherit;outline:none;text-align:center;letter-spacing:.2em;margin-bottom:.75rem}
+.login-wrap input:focus{border-color:var(--mkt)}
+.btn-login{width:100%;padding:.5rem;background:var(--mkt);color:#fff;border:none;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer}
+.login-err{font-size:.78rem;color:var(--danger);margin-top:.5rem;display:none}
+.admin-banner{display:none;background:var(--mkt-ll);border-bottom:2px solid var(--mkt);padding:.5rem 2.5rem;font-size:.78rem;color:var(--mkt);font-weight:600;align-items:center;gap:.75rem}
+.admin-banner.visible{display:flex}
+.btn-exit-admin{padding:.2rem .7rem;border:1px solid var(--mkt);border-radius:20px;background:#fff;color:var(--mkt);font-size:.72rem;cursor:pointer;font-weight:600}
+.no-acoes{font-size:.78rem;color:var(--cinza);font-style:italic;padding:.25rem .5rem}
+@media(max-width:640px){
+  header,main,.controls .filters,.controls .legend{padding-left:1rem;padding-right:1rem}
+  header::after{display:none}
+  main{padding-top:1rem;gap:1rem}
+  .admin-banner{padding-left:1rem;padding-right:1rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Calendário Áreas Administrativas</h1>
+      <p>Ações internas · Datas Comemorativas · Eventos</p>
+    </div>
+    <button class="btn-admin" id="btnAdmin">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Painel Admin
+    </button>
+  </div>
+</header>
+<div class="admin-banner" id="adminBanner">
+  ✏️ Modo edição ativo — clique no ✕ de qualquer ação para removê-la, ou adicione novas pelo painel.
+  <button class="btn-exit-admin" id="btnExitAdmin">Sair da edição</button>
+</div>
+<div class="controls">
+  <div class="filters">
+    <span class="filters-label">Filtrar:</span>
+    <button class="filter-btn active" data-area="todos"><span class="dot" style="background:#E8701A"></span>Todas as áreas</button>
+    <button class="filter-btn" data-area="mkt"><span class="dot" style="background:#E8701A"></span>Marketing</button>
+    <button class="filter-btn" data-area="rh"><span class="dot" style="background:#1F7A4A"></span>RH</button>
+    <button class="filter-btn" data-area="fin"><span class="dot" style="background:#1A4FA0"></span>Financeiro / Controladoria</button>
+    <button class="filter-btn" data-area="ti"><span class="dot" style="background:#6E3FA3"></span>TI</button>
+  </div>
+  <div class="legend">
+    <span class="leg"><span class="leg-dot" style="background:var(--mkt)"></span>Marketing</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--rh)"></span>RH</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--fin)"></span>Financeiro / Controladoria</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--ti)"></span>TI</span>
+  </div>
+</div>
+<main id="cal"></main>
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <div id="loginView">
+      <div class="login-wrap">
+        <div style="font-size:2rem;margin-bottom:.75rem">🔐</div>
+        <h3>Painel Administrativo</h3>
+        <p>Digite a senha para acessar o modo de edição do calendário.</p>
+        <input type="password" id="senhaInput" placeholder="••••••••" maxlength="20">
+        <button class="btn-login" id="btnLogin">Entrar</button>
+        <div class="login-err" id="loginErr">Senha incorreta. Tente novamente.</div>
+      </div>
+    </div>
+    <div id="adminView" style="display:none">
+      <div class="admin-top">
+        <h2 id="adminPanelTitle">➕ Adicionar nova ação</h2>
+        <button class="btn-close" id="btnCloseAdmin">✕</button>
+      </div>
+      <div class="admin-body">
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Mês</label>
+            <select id="fMes">
+              <option value="0">Janeiro</option><option value="1">Fevereiro</option>
+              <option value="2">Março</option><option value="3">Abril</option>
+              <option value="4">Maio</option><option value="5">Junho</option>
+              <option value="6">Julho</option><option value="7">Agosto</option>
+              <option value="8">Setembro</option><option value="9">Outubro</option>
+              <option value="10">Novembro</option><option value="11">Dezembro</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Área</label>
+            <select id="fArea">
+              <option value="mkt">Marketing</option>
+              <option value="rh">RH</option>
+              <option value="fin">Financeiro / Controladoria</option>
+              <option value="ti">TI</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Nome da ação *</label>
+          <input type="text" id="fLabel" placeholder="Ex: Café de Integração, Treinamento de LGPD...">
+        </div>
+        <div class="form-row">
+          <label>Detalhe / subtítulo</label>
+          <input type="text" id="fSub" placeholder="Ex: Data, local, descrição breve...">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Ícone (emoji)</label>
+            <input type="text" id="fIcon" placeholder="☕" maxlength="4" style="text-align:center;font-size:1.1rem">
+          </div>
+          <div class="form-row">
+            <label>Dia(s) no calendário</label>
+            <input type="text" id="fDias" placeholder="Ex: 5,10,25 (ou vazio)">
+          </div>
+        </div>
+        <div id="rowRecorrente" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;background:var(--mkt-ll);border-radius:8px;margin-bottom:.75rem;cursor:pointer">
+          <input type="checkbox" id="fRecorrente" style="width:15px;height:15px;accent-color:var(--mkt);cursor:pointer;flex-shrink:0">
+          <label for="fRecorrente" style="font-size:.8rem;color:var(--mkt);font-weight:600;cursor:pointer;line-height:1.4">
+            Repetir em todos os meses
+            <span style="display:block;font-size:.72rem;font-weight:400;opacity:.8">Adiciona esta ação nos 12 meses do calendário</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn-save" id="btnSalvar" style="flex:1">Salvar ação</button>
+          <button id="btnCancelarEdicao" style="display:none;padding:.55rem 1rem;border:1px solid var(--borda);border-radius:8px;background:#fff;font-size:.85rem;cursor:pointer;color:var(--cinza);white-space:nowrap">Cancelar</button>
+        </div>
+        <hr class="admin-divider">
+        <p style="font-size:.75rem;color:var(--cinza);margin-bottom:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em">⚠️ Zona de risco</p>
+        <button id="btnResetDados" style="width:100%;padding:.45rem;border:1px solid var(--danger);border-radius:8px;background:var(--danger-l);color:var(--danger);font-size:.8rem;font-weight:600;cursor:pointer">Restaurar dados originais do calendário</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const SENHA = "mkt2026";
+const DADOS_ORIGINAIS = [
+  { nome:"Janeiro", ano:2026, inicio:4, dias:31, acoes:[{id:"j1",area:"mkt",icon:"🔐",label:"Semana da Proteção de Dados",sub:"29 e 30/01",dias:[29,30]},{id:"j2",area:"mkt",icon:"🌱",label:"Ação Janeiro Branco",sub:"Saúde mental no início do ano",dias:[9]},{id:"j3",area:"mkt",icon:"🏠",label:"Sua Família é Bem-vinda!",sub:"30/01 · Sábado",dias:[30]}], datas:["1 · Confraternização Universal","28 · Proteção de Dados","Janeiro Branco"] },
+  { nome:"Fevereiro", ano:2026, inicio:0, dias:28, acoes:[{id:"f1",area:"mkt",icon:"☕",label:"Café de Integração",sub:"",dias:[]},{id:"f2",area:"mkt",icon:"🧡",label:"Essência que Educa",sub:"Arrecadação de material escolar",dias:[]},{id:"f3",area:"ti",icon:"🔒",label:"Dia da Internet Segura",sub:"10/02",dias:[10]}], datas:["10 · Dia da Internet Segura"] },
+  { nome:"Março", ano:2026, inicio:0, dias:31, acoes:[{id:"ma1",area:"mkt",icon:"🍻",label:"Happy Hour · Conquistas em Destaque",sub:"",dias:[]},{id:"ma2",area:"mkt",icon:"🤝",label:"Feira de Parcerias",sub:"",dias:[]},{id:"ma3",area:"mkt",icon:"💚",label:"Ação Dia Internacional da Mulher",sub:"8/03",dias:[8]},{id:"ma4",area:"mkt",icon:"🧡",label:"Essência que Inclui",sub:"Sabores da Inclusão (Downlicia)",dias:[]},{id:"ma5",area:"rh",icon:"👩",label:"Campanha Dia da Mulher – RH",sub:"Comunicação interna 8/03",dias:[8]}], datas:["1 · Turismo Ecológico","8 · Dia Internacional da Mulher","15 · Dia do Consumidor","21 · Síndrome de Down","21 · Discriminação Racial","22 · Dia Mundial da Água"] },
+  { nome:"Abril", ano:2026, inicio:3, dias:30, acoes:[{id:"ab1",area:"mkt",icon:"☕",label:"Café de Integração",sub:"",dias:[]},{id:"ab2",area:"mkt",icon:"🎉",label:"10 Anos de Essência",sub:"S1 De onde viemos · S2 Nossa cultura · S3 Pessoas · S4 O que vem",dias:[]},{id:"ab3",area:"mkt",icon:"🔶",label:"Mês Laranja · Aniversário",sub:"1/04 · Aniversário do escritório",dias:[1]},{id:"ab4",area:"mkt",icon:"🧡",label:"Essência que Alimenta",sub:"Doação de alimentos",dias:[]},{id:"ab5",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]}], datas:["1 · Aniversário vezzilapolla.legal","2 · Dia Mundial do Autismo","22 · Dia da Terra / Descobrimento do Brasil","26 · Propriedade Intelectual"] },
+  { nome:"Maio", ano:2026, inicio:5, dias:31, acoes:[{id:"mi1",area:"mkt",icon:"💚",label:"Ação Dia das Mães",sub:"Histórias que nos Formaram · 10/05",dias:[10]},{id:"mi2",area:"mkt",icon:"🏃",label:"Corrida de Rua",sub:"",dias:[]},{id:"mi3",area:"mkt",icon:"🧡",label:"Essência que Age com Ética",sub:"Pão de Mel Solidário",dias:[]},{id:"mi4",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"mi5",area:"ti",icon:"🔑",label:"Dia Mundial da Senha",sub:"7/05",dias:[7]}], datas:["1 · Dia do Trabalho","2 · Dia Nacional da Ética","7 · Dia Mundial da Senha","10 · Dia das Mães"] },
+  { nome:"Junho", ano:2026, inicio:1, dias:30, acoes:[{id:"ju1",area:"mkt",icon:"☕",label:"Café de Integração",sub:"",dias:[]},{id:"ju2",area:"mkt",icon:"🍻",label:"Happy Hour · Conquistas em Destaque",sub:"",dias:[]},{id:"ju3",area:"mkt",icon:"🧡",label:"Essência que Salva",sub:"Doação de sangue · 14/06",dias:[14]},{id:"ju4",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"ju5",area:"fin",icon:"📊",label:"Fechamento Semestral",sub:"Relatórios S1",dias:[]}], datas:["5 · Dia Mundial do Meio Ambiente","13 · Conscientização do Albinismo","14 · Doador de Sangue","28 · Orgulho LGBTQIA+"] },
+  { nome:"Julho", ano:2026, inicio:3, dias:31, acoes:[{id:"jl1",area:"mkt",icon:"🏠",label:"Sua Família é Bem-vinda!",sub:"",dias:[]},{id:"jl2",area:"mkt",icon:"🧡",label:"Essência que Aquece",sub:"Arrecadação de agasalho",dias:[]},{id:"jl3",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"jl4",area:"ti",icon:"💻",label:"Atualização de Sistemas",sub:"Manutenção preventiva semestral",dias:[]}], datas:["26 · Dia dos Avós"] },
+  { nome:"Agosto", ano:2026, inicio:6, dias:31, acoes:[{id:"ag1",area:"mkt",icon:"☕",label:"Café de Integração",sub:"",dias:[]},{id:"ag2",area:"mkt",icon:"💚",label:"Ação Dia dos Pais",sub:"9/08",dias:[9]},{id:"ag3",area:"mkt",icon:"⚖️",label:"Ação Dia do Advogado",sub:"11/08",dias:[11]},{id:"ag4",area:"mkt",icon:"🧡",label:"Essência que Compartilha Conhecimento",sub:"Doação de livros",dias:[]},{id:"ag5",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"ag6",area:"ti",icon:"🛡️",label:"Aniversário da LGPD",sub:"14/08",dias:[14]}], datas:["9 · Dia dos Pais","11 · Dia do Advogado","14 · Aniversário da LGPD","23 · Dia da Inovação e Segurança da Informação"] },
+  { nome:"Setembro", ano:2026, inicio:2, dias:30, acoes:[{id:"se1",area:"mkt",icon:"🍻",label:"Happy Hour · Conquistas em Destaque",sub:"",dias:[]},{id:"se2",area:"mkt",icon:"💛",label:"Setembro Amarelo + Verde",sub:"Prevenção suicídio e inclusão",dias:[]},{id:"se3",area:"mkt",icon:"🔐",label:"Dia do Compliance Officer",sub:"26/09",dias:[26]},{id:"se4",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"se5",area:"fin",icon:"📋",label:"Planejamento Orçamentário",sub:"Início do ciclo Q4",dias:[]}], datas:["7 · Independência do Brasil","19 · Doador de Medula Óssea","21 · Luta da Pessoa com Deficiência","23 · Línguas de Sinais","26 · Dia do Compliance Officer","27 · Doação de Órgãos"] },
+  { nome:"Outubro", ano:2026, inicio:4, dias:31, acoes:[{id:"ou1",area:"mkt",icon:"☕",label:"Café de Integração",sub:"",dias:[]},{id:"ou2",area:"mkt",icon:"💚",label:"Ação Dia das Crianças",sub:"12/10",dias:[12]},{id:"ou3",area:"mkt",icon:"🎃",label:"Ação Halloween",sub:"31/10",dias:[31]},{id:"ou4",area:"mkt",icon:"🎀",label:"Outubro Rosa",sub:"Prevenção Câncer de Mama",dias:[]},{id:"ou5",area:"mkt",icon:"🧡",label:"Essência que Cuida",sub:"Doação de cabelo",dias:[]},{id:"ou6",area:"mkt",icon:"🔐",label:"Dia da Prevenção à Lavagem de Dinheiro",sub:"29/10",dias:[29]},{id:"ou7",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"ou8",area:"ti",icon:"🔒",label:"Mês da Conscientização Cibernética",sub:"",dias:[]}], datas:["Outubro Rosa","Mês da Segurança Cibernética","15 · Consumo Consciente","15 · Dia do Professor","29 · Prevenção Lavagem de Dinheiro"] },
+  { nome:"Novembro", ano:2026, inicio:0, dias:30, acoes:[{id:"no1",area:"mkt",icon:"💙",label:"Novembro Azul",sub:"Prevenção Câncer de Próstata",dias:[]},{id:"no2",area:"mkt",icon:"🧡",label:"Essência que Encanta",sub:"Arrecadação de brinquedos",dias:[]},{id:"no3",area:"rh",icon:"🎯",label:"Bate-papo de Carreira",sub:"Carreiras Construídas na Cultura",dias:[]},{id:"no4",area:"fin",icon:"📊",label:"Fechamento de Budget 2027",sub:"",dias:[]},{id:"no5",area:"ti",icon:"💻",label:"Atualização de Sistemas",sub:"Manutenção preventiva fim de ano",dias:[]}], datas:["Novembro Azul","20 · Dia da Consciência Negra"] },
+  { nome:"Dezembro", ano:2026, inicio:2, dias:31, acoes:[{id:"de1",area:"mkt",icon:"🍻",label:"Happy Hour · Conquistas em Destaque",sub:"",dias:[]},{id:"de2",area:"mkt",icon:"📊",label:"AGO + Treinamento Semestral de Compliance",sub:"",dias:[]},{id:"de3",area:"mkt",icon:"🎊",label:"Festa de Final de Ano",sub:"",dias:[]},{id:"de4",area:"mkt",icon:"🔐",label:"Dia Internacional Contra a Corrupção",sub:"9/12",dias:[9]},{id:"de5",area:"fin",icon:"📋",label:"Fechamento Anual / DRE",sub:"",dias:[]},{id:"de6",area:"rh",icon:"🎁",label:"Confraternização RH",sub:"Pesquisa de clima anual",dias:[]}], datas:["3 · Pessoas com Deficiência","9 · Dia Internacional Contra a Corrupção","25 · Natal"] },
+];
+const AREA_COLOR={mkt:"#E8701A",rh:"#1F7A4A",fin:"#1A4FA0",ti:"#6E3FA3"};
+const AREA_TIPO={mkt:"t-mkt",rh:"t-rh",fin:"t-fin",ti:"t-ti"};
+const AREA_DOT={mkt:"dc-mkt",rh:"dc-rh",fin:"dc-fin",ti:"dc-ti"};
+const AREA_LABEL={mkt:"MKT",rh:"RH",fin:"FIN",ti:"TI"};
+const DIAS_S=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const STORAGE_KEY="cal_mkt_2026_acoes";
+let currentFilter="todos",adminMode=false;
+function loadMeses(){try{const r=localStorage.getItem(STORAGE_KEY);if(r){const s=JSON.parse(r);return DADOS_ORIGINAIS.map((m,i)=>({...m,acoes:s[i]||m.acoes}));}}catch(e){}return DADOS_ORIGINAIS.map(m=>({...m,acoes:[...m.acoes]}));}
+function saveMeses(m){localStorage.setItem(STORAGE_KEY,JSON.stringify(m.map(x=>x.acoes)));}
+let MESES=loadMeses();
+function buildCal(mes){const ev={};mes.acoes.forEach(a=>a.dias.forEach(d=>{if(!ev[d])ev[d]=[];ev[d].push(AREA_DOT[a.area]);}));let c="";for(let i=0;i<mes.inicio;i++)c+=`<div class="cal-day empty"></div>`;for(let d=1;d<=mes.dias;d++){const dow=(mes.inicio+d-1)%7,h=ev[d];let cl="cal-day "+(h?"has-event":(dow===0?"sun":dow===6?"sat":"normal"));let dt="";if(h){const u=[...new Set(h)];dt=`<span class="day-dots">${u.map(x=>`<span class="day-dot ${x}"></span>`).join("")}</span>`;}c+=`<div class="${cl}">${d}${dt}</div>`;}return `<div class="mini-cal"><div class="cal-head">${DIAS_S.map(s=>`<span>${s}</span>`).join("")}</div><div class="cal-grid">${c}</div></div>`;}
+function buildAcoes(mes,mi){if(!mes.acoes.length)return`<div class="no-acoes">Nenhuma ação cadastrada.</div>`;return mes.acoes.map((a,ai)=>{const c=AREA_COLOR[a.area],badge=`<span class="area-badge" style="background:${c}22;color:${c}">${AREA_LABEL[a.area]}</span>`,btns=`<span style="display:flex;gap:2px;flex-shrink:0"><button class="btn-edit-acao" data-mes="${mi}" data-acao="${ai}" title="Editar">✏️</button><button class="btn-del-acao" data-mes="${mi}" data-acao="${ai}" title="Remover">✕</button></span>`;return`<div class="acao-tag ${AREA_TIPO[a.area]}" data-area="${a.area}"><span class="icon-lbl">${a.icon||"📌"}</span><span class="label">${a.label}${a.sub?`<span class="sub">${a.sub}</span>`:""}</span>${badge}${btns}</div>`;}).join("");}
+function render(){const cal=document.getElementById("cal");cal.innerHTML=MESES.map((mes,i)=>{const vis=currentFilter==="todos"?mes.acoes:mes.acoes.filter(a=>a.area===currentFilter),cnt=vis.length;return`<article class="month-card"><div class="month-header"><span class="month-name">${mes.nome}</span><span class="month-count">${cnt} ação${cnt!==1?"ões":"ão"}</span></div>${buildCal(mes)}<div class="acoes">${buildAcoes(mes,i)}</div><div class="datas-section"><div class="datas-title">Datas Comemorativas</div><div class="datas-list">${mes.datas.map(d=>`<span class="data-chip">${d}</span>`).join("")}</div></div></article>`;}).join("");if(currentFilter!=="todos")document.querySelectorAll(".acao-tag").forEach(el=>el.classList.toggle("hidden",el.dataset.area!==currentFilter));if(adminMode)document.getElementById("cal").classList.add("admin-mode");document.querySelectorAll(".btn-del-acao").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();const mi=+btn.dataset.mes,ai=+btn.dataset.acao;if(confirm(`Remover "${MESES[mi].acoes[ai].label}"?`)){MESES[mi].acoes.splice(ai,1);saveMeses(MESES);render();}}));document.querySelectorAll(".btn-edit-acao").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();openEditAcao(+btn.dataset.mes,+btn.dataset.acao);}));}
+document.querySelectorAll(".filter-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");currentFilter=btn.dataset.area;render();}));
+document.getElementById("btnAdmin").addEventListener("click",()=>{if(adminMode){resetForm();document.getElementById("loginView").style.display="none";document.getElementById("adminView").style.display="";document.getElementById("adminOverlay").classList.add("open");return;}document.getElementById("loginView").style.display="";document.getElementById("adminView").style.display="none";document.getElementById("senhaInput").value="";document.getElementById("loginErr").style.display="none";document.getElementById("adminOverlay").classList.add("open");});
+document.getElementById("btnLogin").addEventListener("click",doLogin);
+document.getElementById("senhaInput").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+function doLogin(){if(document.getElementById("senhaInput").value===SENHA){document.getElementById("loginView").style.display="none";document.getElementById("adminView").style.display="";adminMode=true;document.getElementById("adminBanner").classList.add("visible");document.getElementById("cal").classList.add("admin-mode");}else{document.getElementById("loginErr").style.display="block";document.getElementById("senhaInput").value="";}}
+function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");resetForm();}
+document.getElementById("btnCloseAdmin").addEventListener("click",closeAdmin);
+document.getElementById("adminOverlay").addEventListener("click",e=>{if(e.target===document.getElementById("adminOverlay"))closeAdmin();});
+document.getElementById("btnExitAdmin").addEventListener("click",()=>{adminMode=false;document.getElementById("adminBanner").classList.remove("visible");document.getElementById("cal").classList.remove("admin-mode");});
+let editingMes=null,editingAcao=null;
+function openEditAcao(mi,ai){const a=MESES[mi].acoes[ai];editingMes=mi;editingAcao=ai;document.getElementById("adminPanelTitle").textContent="✏️ Editar ação";document.getElementById("fMes").value=mi;document.getElementById("fMes").disabled=true;document.getElementById("fArea").value=a.area;document.getElementById("fLabel").value=a.label;document.getElementById("fSub").value=a.sub||"";document.getElementById("fIcon").value=a.icon||"";document.getElementById("fDias").value=(a.dias||[]).join(",");document.getElementById("btnCancelarEdicao").style.display="";document.getElementById("rowRecorrente").style.display="none";document.getElementById("fRecorrente").checked=false;document.getElementById("adminOverlay").classList.add("open");document.getElementById("loginView").style.display="none";document.getElementById("adminView").style.display="";}
+function resetForm(){editingMes=null;editingAcao=null;document.getElementById("adminPanelTitle").textContent="➕ Adicionar nova ação";document.getElementById("fMes").disabled=false;document.getElementById("fLabel").value="";document.getElementById("fSub").value="";document.getElementById("fIcon").value="";document.getElementById("fDias").value="";document.getElementById("fRecorrente").checked=false;document.getElementById("rowRecorrente").style.display="";document.getElementById("btnCancelarEdicao").style.display="none";}
+document.getElementById("btnCancelarEdicao").addEventListener("click",()=>{resetForm();closeAdmin();});
+document.getElementById("btnSalvar").addEventListener("click",()=>{const label=document.getElementById("fLabel").value.trim();if(!label){document.getElementById("fLabel").focus();return;}const mesIdx=+document.getElementById("fMes").value,area=document.getElementById("fArea").value,icon=document.getElementById("fIcon").value.trim()||"📌",sub=document.getElementById("fSub").value.trim(),diasRaw=document.getElementById("fDias").value.trim(),dias=diasRaw?diasRaw.split(",").map(d=>parseInt(d.trim())).filter(n=>!isNaN(n)):[];if(editingMes!==null){const ex=MESES[editingMes].acoes[editingAcao];MESES[editingMes].acoes[editingAcao]={...ex,area,icon,label,sub,dias};}else if(document.getElementById("fRecorrente").checked){MESES.forEach((m,i)=>{MESES[i].acoes.push({id:"u"+Date.now()+"_"+i,area,icon,label,sub,dias});});}else{MESES[mesIdx].acoes.push({id:"u"+Date.now(),area,icon,label,sub,dias});}saveMeses(MESES);resetForm();render();closeAdmin();});
+document.getElementById("btnResetDados").addEventListener("click",()=>{if(confirm("Isso vai apagar todas as alterações e restaurar o calendário original. Confirma?")){localStorage.removeItem(STORAGE_KEY);MESES=DADOS_ORIGINAIS.map(m=>({...m,acoes:[...m.acoes]}));saveMeses(MESES);render();closeAdmin();}});
+render();
+</script>
+</body>
+</html>
